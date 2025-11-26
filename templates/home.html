@@ -1,0 +1,296 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Book bus tickets online - Fast, secure, and convenient bus reservation system">
+    <title>Home - Bus Ticket Reservation System</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'css/components.css' %}">
+
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="/" class="navbar-brand">
+                <i class="fas fa-bus"></i> BusBooker
+            </a>
+            <ul class="navbar-menu">
+                <li><a href="/" class="navbar-link">Home</a></li>
+                <li><a href="#" class="navbar-link" id="myBookingsLink">My Bookings</a></li>
+                <li><a href="#about" class="navbar-link">About</a></li>
+                <li><a href="#contact" class="navbar-link">Contact</a></li>
+                <li>
+                    <span id="authSection">
+                        <a href="#" class="navbar-link" id="loginLink">Login</a>
+                        <a href="#" class="btn btn-primary btn-sm" id="registerLink">Sign Up</a>
+                    </span>
+                    <span id="userSection" style="display: none;">
+                        <span class="navbar-link" id="userName"></span>
+                        <a href="#" class="btn btn-outline btn-sm" id="logoutBtn">Logout</a>
+                    </span>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content text-center">
+                <h1 class="hero-title fade-in">Travel Comfortably, Book Easily</h1>
+                <p class="hero-subtitle fade-in">Find and book bus tickets across the country with just a few clicks</p>
+
+                <!-- Search Form -->
+                <div class="search-form fade-in">
+                    <form id="searchForm">
+                        <div class="search-form-grid">
+                            <div class="form-group">
+                                <label class="form-label">From</label>
+                                <input type="text" class="form-control" id="source" placeholder="Enter source city"
+                                    required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">To</label>
+                                <input type="text" class="form-control" id="destination"
+                                    placeholder="Enter destination city" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Journey Date</label>
+                                <input type="date" class="form-control" id="journeyDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">&nbsp;</label>
+                                <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">
+                                    <i class="fas fa-search"></i> Search Buses
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-5">
+        <div class="container">
+            <h2 class="text-center mb-5">Why Choose BusBooker?</h2>
+            <div class="row">
+                <div class="col-4">
+                    <div class="card text-center">
+                        <div style="font-size: 3rem; color: var(--primary-color); margin-bottom: 1rem;">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <h3 class="card-header">Secure Booking</h3>
+                        <p class="card-body">Your transactions are 100% secure with encrypted payment processing</p>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="card text-center">
+                        <div style="font-size: 3rem; color: var(--secondary-color); margin-bottom: 1rem;">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <h3 class="card-header">24/7 Support</h3>
+                        <p class="card-body">Round-the-clock customer support for all your travel needs</p>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="card text-center">
+                        <div style="font-size: 3rem; color: var(--success); margin-bottom: 1rem;">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <h3 class="card-header">Instant Confirmation</h3>
+                        <p class="card-body">Get instant booking confirmation and e-tickets via email</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Popular Routes Section -->
+    <section class="py-5" style="background: var(--gray-100);">
+        <div class="container">
+            <h2 class="text-center mb-5">Popular Routes</h2>
+            <div class="row">
+                <div class="col-3">
+                    <div class="card">
+                        <h4 class="card-header">Mumbai → Pune</h4>
+                        <p class="card-body">Starting from ₹500</p>
+                        <a href="#" class="btn btn-outline">View Buses</a>
+                    </div>
+                </div>
+                <div class="col-3">
+                    <div class="card">
+                        <h4 class="card-header">Delhi → Jaipur</h4>
+                        <p class="card-body">Starting from ₹600</p>
+                        <a href="#" class="btn btn-outline">View Buses</a>
+                    </div>
+                </div>
+                <div class="col-3">
+                    <div class="card">
+                        <h4 class="card-header">Bangalore → Chennai</h4>
+                        <p class="card-body">Starting from ₹800</p>
+                        <a href="#" class="btn btn-outline">View Buses</a>
+                    </div>
+                </div>
+                <div class="col-3">
+                    <div class="card">
+                        <h4 class="card-header">Hyderabad → Vijayawada</h4>
+                        <p class="card-body">Starting from ₹450</p>
+                        <a href="#" class="btn btn-outline">View Buses</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-6">
+                    <h2>About BusBooker</h2>
+                    <p>BusBooker is India's leading online bus ticket booking platform, connecting millions of travelers
+                        with thousands of bus operators across the country.</p>
+                    <p>We offer a seamless booking experience with real-time seat availability, multiple payment
+                        options, and instant confirmation.</p>
+                    <ul style="list-style: none; padding: 0;">
+                        <li style="margin-bottom: 0.5rem;"><i class="fas fa-check"
+                                style="color: var(--success); margin-right: 0.5rem;"></i> 10,000+ Bus Routes</li>
+                        <li style="margin-bottom: 0.5rem;"><i class="fas fa-check"
+                                style="color: var(--success); margin-right: 0.5rem;"></i> 5,000+ Trusted Operators</li>
+                        <li style="margin-bottom: 0.5rem;"><i class="fas fa-check"
+                                style="color: var(--success); margin-right: 0.5rem;"></i> 1 Million+ Happy Customers
+                        </li>
+                        <li style="margin-bottom: 0.5rem;"><i class="fas fa-check"
+                                style="color: var(--success); margin-right: 0.5rem;"></i> 100% Secure Payments</li>
+                    </ul>
+                </div>
+                <div class="col-6">
+                    <div class="card">
+                        <h3 class="card-header">Get Started Today</h3>
+                        <p class="card-body">Join millions of travelers who trust BusBooker for their journey</p>
+                        <button class="btn btn-primary btn-lg" id="getStartedBtn">Sign Up Now</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-5" style="background: var(--gray-100);">
+        <div class="container">
+            <h2 class="text-center mb-5">Contact Us</h2>
+            <div class="row">
+                <div class="col-4">
+                    <div class="card text-center">
+                        <div style="font-size: 2rem; color: var(--primary-color); margin-bottom: 1rem;">
+                            <i class="fas fa-phone"></i>
+                        </div>
+                        <h4>Call Us</h4>
+                        <p>+1 234 567 8900</p>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="card text-center">
+                        <div style="font-size: 2rem; color: var(--primary-color); margin-bottom: 1rem;">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <h4>Email Us</h4>
+                        <p>support@busbooker.com</p>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="card text-center">
+                        <div style="font-size: 2rem; color: var(--primary-color); margin-bottom: 1rem;">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <h4>Visit Us</h4>
+                        <p>123 Main Street, City</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4><i class="fas fa-bus"></i> BusBooker</h4>
+                    <p>Your trusted partner for comfortable and affordable bus travel across the country.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul class="footer-links">
+                        <li><a href="/">Home</a></li>
+                        <li><a href="#about">About Us</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                        <li><a href="#">FAQs</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Support</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Help Center</a></li>
+                        <li><a href="#">Terms & Conditions</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Refund Policy</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Contact Us</h4>
+                    <ul class="footer-links">
+                        <li><i class="fas fa-phone"></i> +1 234 567 8900</li>
+                        <li><i class="fas fa-envelope"></i> support@busbooker.com</li>
+                        <li><i class="fas fa-map-marker-alt"></i> 123 Main St, City</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 BusBooker. All rights reserved. | Built with ❤️ for travelers</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modals will be added via JavaScript -->
+    <div id="modalContainer"></div>
+
+    <!-- JavaScript -->
+    <script src="{% static 'js/main.js' %}"></script>
+    <script>
+        // Set minimum date to today
+        document.getElementById('journeyDate').min = new Date().toISOString().split('T')[0];
+
+        // Handle search form submission
+        document.getElementById('searchForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const source = document.getElementById('source').value;
+            const destination = document.getElementById('destination').value;
+            const date = document.getElementById('journeyDate').value;
+
+            // Store search params and redirect
+            sessionStorage.setItem('searchParams', JSON.stringify({ source, destination, date }));
+            window.location.href = '/search-results.html?source=' + encodeURIComponent(source) +
+                '&destination=' + encodeURIComponent(destination) +
+                '&date=' + date;
+        });
+
+        // Get started button
+        document.getElementById('getStartedBtn').addEventListener('click', function () {
+            document.getElementById('registerLink').click();
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,326 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Results - Bus Ticket Reservation</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'css/components.css' %}">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="/" class="navbar-brand">
+                <i class="fas fa-bus"></i> BusBooker
+            </a>
+            <ul class="navbar-menu">
+                <li><a href="/" class="navbar-link">Home</a></li>
+                <li><a href="#" class="navbar-link" id="myBookingsLink">My Bookings</a></li>
+                <li><a href="/#about" class="navbar-link">About</a></li>
+                <li><a href="/#contact" class="navbar-link">Contact</a></li>
+                <li>
+                    <span id="authSection">
+                        <a href="#" class="navbar-link" id="loginLink">Login</a>
+                        <a href="#" class="btn btn-primary btn-sm" id="registerLink">Sign Up</a>
+                    </span>
+                    <span id="userSection" style="display: none;">
+                        <span class="navbar-link" id="userName"></span>
+                        <a href="#" class="btn btn-outline btn-sm" id="logoutBtn">Logout</a>
+                    </span>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Search Summary -->
+    <section style="background: var(--gradient-primary); color: white; padding: 2rem 0;">
+        <div class="container">
+            <h2 id="searchSummary" style="color: white; margin: 0;"></h2>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <section class="py-4">
+        <div class="container">
+            <div class="row">
+                <!-- Filters Sidebar -->
+                <div class="col-3">
+                    <div class="filter-sidebar">
+                        <h3>Filters</h3>
+
+                        <div class="filter-section">
+                            <h4 class="filter-title">Bus Type</h4>
+                            <div class="filter-option">
+                                <input type="checkbox" id="filterAC" value="AC">
+                                <label for="filterAC">AC</label>
+                            </div>
+                            <div class="filter-option">
+                                <input type="checkbox" id="filterNonAC" value="Non-AC">
+                                <label for="filterNonAC">Non-AC</label>
+                            </div>
+                        </div>
+
+                        <div class="filter-section">
+                            <h4 class="filter-title">Seat Type</h4>
+                            <div class="filter-option">
+                                <input type="checkbox" id="filterSeater" value="Seater">
+                                <label for="filterSeater">Seater</label>
+                            </div>
+                            <div class="filter-option">
+                                <input type="checkbox" id="filterSleeper" value="Sleeper">
+                                <label for="filterSleeper">Sleeper</label>
+                            </div>
+                            <div class="filter-option">
+                                <input type="checkbox" id="filterSemiSleeper" value="Semi-Sleeper">
+                                <label for="filterSemiSleeper">Semi-Sleeper</label>
+                            </div>
+                        </div>
+
+                        <div class="filter-section">
+                            <h4 class="filter-title">Price Range</h4>
+                            <div class="form-group">
+                                <label class="form-label">Min Price (₹)</label>
+                                <input type="number" class="form-control" id="minPrice" placeholder="0">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Max Price (₹)</label>
+                                <input type="number" class="form-control" id="maxPrice" placeholder="5000">
+                            </div>
+                        </div>
+
+                        <button class="btn btn-primary" style="width: 100%;" onclick="applyFilters()">Apply
+                            Filters</button>
+                        <button class="btn btn-outline" style="width: 100%; margin-top: 0.5rem;"
+                            onclick="clearFilters()">Clear All</button>
+                    </div>
+                </div>
+
+                <!-- Bus Results -->
+                <div class="col-9">
+                    <div id="loadingSpinner" style="display: none; text-align: center; padding: 3rem;">
+                        <div class="spinner"></div>
+                        <p>Searching for buses...</p>
+                    </div>
+
+                    <div id="busResults"></div>
+
+                    <div id="noBuses" style="display: none; text-align: center; padding: 3rem;">
+                        <i class="fas fa-bus" style="font-size: 4rem; color: var(--gray-400);"></i>
+                        <h3>No buses found</h3>
+                        <p>Try adjusting your search criteria or filters</p>
+                        <a href="/" class="btn btn-primary">New Search</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modals -->
+    <div id="modalContainer"></div>
+
+    <!-- JavaScript -->
+    <script src="{% static 'js/main.js' %}"></script>
+    <script>
+        let allBuses = [];
+        let searchParams = {};
+
+        // Get search parameters from URL
+        function getSearchParams() {
+            const urlParams = new URLSearchParams(window.location.search);
+            return {
+                source: urlParams.get('source'),
+                destination: urlParams.get('destination'),
+                date: urlParams.get('date')
+            };
+        }
+
+        // Display search summary
+        function displaySearchSummary() {
+            searchParams = getSearchParams();
+            const summary = document.getElementById('searchSummary');
+            summary.innerHTML = `
+                <i class="fas fa-search"></i> 
+                ${searchParams.source} → ${searchParams.destination} | 
+                ${formatDate(searchParams.date)}
+            `;
+        }
+
+        // Search buses
+        async function searchBuses() {
+            const loadingSpinner = document.getElementById('loadingSpinner');
+            const busResults = document.getElementById('busResults');
+            const noBuses = document.getElementById('noBuses');
+
+            loadingSpinner.style.display = 'block';
+            busResults.innerHTML = '';
+            noBuses.style.display = 'none';
+
+            try {
+                const params = new URLSearchParams({
+                    source: searchParams.source,
+                    destination: searchParams.destination,
+                    date: searchParams.date
+                });
+
+                const response = await fetch(`/api/buses/search/?${params}`);
+                const data = await response.json();
+
+                loadingSpinner.style.display = 'none';
+
+                if (data.results && data.results.length > 0) {
+                    allBuses = data.results;
+                    displayBuses(allBuses);
+                } else {
+                    noBuses.style.display = 'block';
+                }
+            } catch (error) {
+                loadingSpinner.style.display = 'none';
+                showAlert('Error searching buses. Please try again.', 'error');
+                console.error('Search error:', error);
+            }
+        }
+
+        // Display buses
+        function displayBuses(buses) {
+            const busResults = document.getElementById('busResults');
+            busResults.innerHTML = '';
+
+            if (buses.length === 0) {
+                document.getElementById('noBuses').style.display = 'block';
+                return;
+            }
+
+            buses.forEach(bus => {
+                const busCard = createBusCard(bus);
+                busResults.innerHTML += busCard;
+            });
+        }
+
+        // Create bus card HTML
+        function createBusCard(bus) {
+            const amenities = bus.amenities ? bus.amenities.split(',').map(a => a.trim()) : [];
+            const amenitiesHTML = amenities.slice(0, 4).map(a =>
+                `<span class="amenity-tag"><i class="fas fa-check"></i> ${a}</span>`
+            ).join('');
+
+            return `
+                <div class="bus-card mb-3">
+                    <div class="bus-card-header">
+                        <div>
+                            <h3 class="bus-name">${bus.bus_name}</h3>
+                            <p style="color: var(--gray-600); margin: 0;">${bus.operator}</p>
+                        </div>
+                        <div style="text-align: right;">
+                            <span class="bus-type-badge badge-${bus.bus_type.toLowerCase().replace('-', '')}">${bus.bus_type}</span>
+                            <span class="bus-type-badge badge-${bus.seat_type.toLowerCase().replace('-', '')}">${bus.seat_type}</span>
+                        </div>
+                    </div>
+
+                    <div class="bus-route">
+                        <div>
+                            <strong style="font-size: 1.25rem;">${formatTime(bus.departure_time)}</strong>
+                            <p style="margin: 0; color: var(--gray-600);">${bus.source}</p>
+                        </div>
+                        <div style="flex: 1; text-align: center; padding: 0 1rem;">
+                            <span class="route-arrow">→</span>
+                            <p style="margin: 0; color: var(--gray-600);">${bus.duration}</p>
+                        </div>
+                        <div style="text-align: right;">
+                            <strong style="font-size: 1.25rem;">${formatTime(bus.arrival_time)}</strong>
+                            <p style="margin: 0; color: var(--gray-600);">${bus.destination}</p>
+                        </div>
+                    </div>
+
+                    <div class="bus-amenities">
+                        ${amenitiesHTML}
+                    </div>
+
+                    <div class="bus-footer">
+                        <div class="price-section">
+                            <span class="price-label">Starting from</span>
+                            <span class="price-amount">${formatCurrency(bus.fare_per_seat)}</span>
+                        </div>
+                        <div style="text-align: right;">
+                            <p class="seats-available" style="margin: 0;">
+                                <i class="fas fa-chair"></i> ${bus.available_seats} seats available
+                            </p>
+                            <button class="btn btn-primary mt-2" onclick="selectBus(${bus.id})">
+                                Select Seats
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Select bus (placeholder for now)
+        function selectBus(scheduleId) {
+            if (!authToken) {
+                showAlert('Please login to book tickets', 'warning');
+                showLoginModal();
+                return;
+            }
+            showAlert('Seat selection page coming soon! Schedule ID: ' + scheduleId, 'info');
+            // TODO: Navigate to seat selection page
+            // window.location.href = `/seat-selection.html?schedule=${scheduleId}&date=${searchParams.date}`;
+        }
+
+        // Apply filters
+        function applyFilters() {
+            let filteredBuses = [...allBuses];
+
+            // Bus type filter
+            const busTypes = [];
+            if (document.getElementById('filterAC').checked) busTypes.push('AC');
+            if (document.getElementById('filterNonAC').checked) busTypes.push('Non-AC');
+            if (busTypes.length > 0) {
+                filteredBuses = filteredBuses.filter(bus => busTypes.includes(bus.bus_type));
+            }
+
+            // Seat type filter
+            const seatTypes = [];
+            if (document.getElementById('filterSeater').checked) seatTypes.push('Seater');
+            if (document.getElementById('filterSleeper').checked) seatTypes.push('Sleeper');
+            if (document.getElementById('filterSemiSleeper').checked) seatTypes.push('Semi-Sleeper');
+            if (seatTypes.length > 0) {
+                filteredBuses = filteredBuses.filter(bus => seatTypes.includes(bus.seat_type));
+            }
+
+            // Price filter
+            const minPrice = parseFloat(document.getElementById('minPrice').value) || 0;
+            const maxPrice = parseFloat(document.getElementById('maxPrice').value) || Infinity;
+            filteredBuses = filteredBuses.filter(bus =>
+                parseFloat(bus.fare_per_seat) >= minPrice && parseFloat(bus.fare_per_seat) <= maxPrice
+            );
+
+            displayBuses(filteredBuses);
+        }
+
+        // Clear filters
+        function clearFilters() {
+            document.getElementById('filterAC').checked = false;
+            document.getElementById('filterNonAC').checked = false;
+            document.getElementById('filterSeater').checked = false;
+            document.getElementById('filterSleeper').checked = false;
+            document.getElementById('filterSemiSleeper').checked = false;
+            document.getElementById('minPrice').value = '';
+            document.getElementById('maxPrice').value = '';
+            displayBuses(allBuses);
+        }
+
+        // Initialize page
+        displaySearchSummary();
+        searchBuses();
+    </script>
+</body>
+
+</html>
